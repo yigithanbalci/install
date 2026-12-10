@@ -145,14 +145,32 @@ confirm_install() {
       return 1
     fi
     
-    # Check specific tool
-    local tool_var="INSTALL_${cat_normalized}_${prog_normalized}"
-    if [[ -n "${!tool_var}" ]] && [[ "${!tool_var}" == "0" ]]; then
-      log_skip "$program is disabled in config"
+    # Check specific tool (config.sh uses singular prefixes for some categories)
+    local tool_prefix="$cat_normalized"
+    case "$cat_normalized" in
+      LANGS) tool_prefix="LANG" ;;
+      EDITORS) tool_prefix="EDITOR" ;;
+      SHELLS) tool_prefix="SHELL" ;;
+      TERMINALS) tool_prefix="TERMINAL" ;;
+      TERMINAL_TOOLS) tool_prefix="TERMINAL_TOOL" ;;
+      SHELL_UTILS) tool_prefix="SHELL_UTIL" ;;
+    esac
+    local tool_var="INSTALL_${tool_prefix}_${prog_normalized}"
+    # Config mode is opt-in: only install tools explicitly set to 1
+    if [[ "${!tool_var:-0}" != "1" ]]; then
+      if [[ -z "${!tool_var:-}" ]]; then
+        log_skip "$program is not listed in config ($tool_var)"
+      else
+        log_skip "$program is disabled in config"
+      fi
       return 1
     fi
     
-    # If config enabled or not specified, install
+    return 0
+  fi
+  
+  # Config mode: nested confirmations (no category) were already decided above
+  if [[ "${INSTALL_CONFIG_LOADED:-0}" == "1" ]]; then
     return 0
   fi
   

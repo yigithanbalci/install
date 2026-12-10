@@ -129,7 +129,7 @@ main() {
   for tool in "${tools[@]}"; do
     # Extract normalized tool name for config lookup
     local tool_name
-    tool_name=$(echo "$tool" | sed 's/_cli$//' | tr '_' '-')
+    tool_name=$(echo "$tool" | tr '_' '-')
     
     if confirm_install "$tool_name" "ai"; then
       if "install_$tool"; then

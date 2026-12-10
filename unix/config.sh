@@ -67,6 +67,10 @@ INSTALL_LANG_DOTNET=0
 INSTALL_LANG_ZIG=0
 INSTALL_LANG_BUN=1
 INSTALL_LANG_DENO=0
+INSTALL_LANG_NVM=1
+INSTALL_LANG_GCC=1
+INSTALL_LANG_GPP=1  # g++
+INSTALL_LANG_LLVM=1
 
 # =============================================================================
 # TEXT EDITORS
@@ -85,6 +89,8 @@ INSTALL_SHELL_FISH=0
 INSTALL_SHELL_ZSH=1
 INSTALL_SHELL_BASH=1
 INSTALL_SHELL_NUSHELL=0
+INSTALL_SHELL_OH_MY_ZSH=0 # zsh config lives in dotfiles/zsh-conf
+INSTALL_SHELL_STARSHIP=1
 
 # =============================================================================
 # TERMINAL EMULATORS
@@ -105,6 +111,11 @@ INSTALL_TERMINAL_TOOL_YAZI=1
 INSTALL_TERMINAL_TOOL_LAZYDOCKER=0
 INSTALL_TERMINAL_TOOL_BTOP=1
 INSTALL_TERMINAL_TOOL_HTOP=1
+INSTALL_TERMINAL_TOOL_LAZYGIT=0  # installed by cli
+INSTALL_TERMINAL_TOOL_GH=0       # installed by git
+INSTALL_TERMINAL_TOOL_GH_DASH=0
+INSTALL_TERMINAL_TOOL_GTOP=0
+INSTALL_TERMINAL_TOOL_CARAPACE=0
 
 # =============================================================================
 # DEVOPS TOOLS
@@ -117,6 +128,8 @@ INSTALL_DEVOPS_KUBECTL=0
 INSTALL_DEVOPS_K9S=0
 INSTALL_DEVOPS_TERRAFORM=0
 INSTALL_DEVOPS_ANSIBLE=0
+INSTALL_DEVOPS_DOCKER_COMPOSE=0
+INSTALL_DEVOPS_HELM=0
 
 # =============================================================================
 # BUILD TOOLS
@@ -136,6 +149,8 @@ INSTALL_SHELL_UTIL_DOPPLER=0
 INSTALL_SHELL_UTIL_FASTFETCH=1
 INSTALL_SHELL_UTIL_NEOFETCH=0
 INSTALL_SHELL_UTIL_STARSHIP=1
+INSTALL_SHELL_UTIL_PASS=1
+INSTALL_SHELL_UTIL_THEFUCK=0
 
 # =============================================================================
 # AI TOOLS
@@ -144,6 +159,8 @@ INSTALL_SHELL_UTIL_STARSHIP=1
 INSTALL_AI_COPILOT_CLI=1
 INSTALL_AI_CLAUDE_CLI=0
 INSTALL_AI_AIDER=0
+INSTALL_AI_AICHAT=0
+INSTALL_AI_OLLAMA=0
 
 # =============================================================================
 # GIT TOOLS
@@ -213,114 +230,11 @@ is_tool_enabled() {
 
 # Export all configuration variables
 export_config() {
-  # Export categories
-  export INSTALL_CATEGORY_CLI
-  export INSTALL_CATEGORY_LANGS
-  export INSTALL_CATEGORY_EDITORS
-  export INSTALL_CATEGORY_SHELLS
-  export INSTALL_CATEGORY_TERMINALS
-  export INSTALL_CATEGORY_TERMINAL_TOOLS
-  export INSTALL_CATEGORY_DEVOPS
-  export INSTALL_CATEGORY_BUILD
-  export INSTALL_CATEGORY_SHELL_UTILS
-  export INSTALL_CATEGORY_AI
-  export INSTALL_CATEGORY_GIT
-  export INSTALL_CATEGORY_WM
-
-  # Export CLI tools
-  export INSTALL_CLI_RIPGREP
-  export INSTALL_CLI_FZF
-  export INSTALL_CLI_FD
-  export INSTALL_CLI_BAT
-  export INSTALL_CLI_EZA
-  export INSTALL_CLI_JQ
-  export INSTALL_CLI_ZOXIDE
-  export INSTALL_CLI_ATUIN
-  export INSTALL_CLI_TLDR
-  export INSTALL_CLI_STOW
-  export INSTALL_CLI_TREE_SITTER
-  export INSTALL_CLI_LAZYGIT
-  export INSTALL_CLI_TELEVISION
-  export INSTALL_CLI_SESH
-  export INSTALL_CLI_AWK
-  export INSTALL_CLI_CURL
-  export INSTALL_CLI_WORKTRUNK
-
-  # Export languages
-  export INSTALL_LANG_RUST
-  export INSTALL_LANG_GO
-  export INSTALL_LANG_NODE
-  export INSTALL_LANG_PYTHON
-  export INSTALL_LANG_LUA
-  export INSTALL_LANG_RUBY
-  export INSTALL_LANG_JAVA
-  export INSTALL_LANG_DOTNET
-  export INSTALL_LANG_ZIG
-  export INSTALL_LANG_BUN
-  export INSTALL_LANG_DENO
-
-  # Export editors
-  export INSTALL_EDITOR_NEOVIM
-  export INSTALL_EDITOR_EMACS
-  export INSTALL_EDITOR_ZED
-  export INSTALL_EDITOR_HELIX
-
-  # Export shells
-  export INSTALL_SHELL_FISH
-  export INSTALL_SHELL_ZSH
-  export INSTALL_SHELL_BASH
-  export INSTALL_SHELL_NUSHELL
-
-  # Export terminals
-  export INSTALL_TERMINAL_WEZTERM
-  export INSTALL_TERMINAL_KITTY
-  export INSTALL_TERMINAL_GHOSTTY
-  export INSTALL_TERMINAL_ALACRITTY
-  export INSTALL_TERMINAL_ITERM2
-
-  # Export terminal tools
-  export INSTALL_TERMINAL_TOOL_TMUX
-  export INSTALL_TERMINAL_TOOL_YAZI
-  export INSTALL_TERMINAL_TOOL_LAZYDOCKER
-  export INSTALL_TERMINAL_TOOL_BTOP
-  export INSTALL_TERMINAL_TOOL_HTOP
-
-  # Export devops tools
-  export INSTALL_DEVOPS_DOCKER
-  export INSTALL_DEVOPS_COLIMA
-  export INSTALL_DEVOPS_KUBERNETES
-  export INSTALL_DEVOPS_KUBECTL
-  export INSTALL_DEVOPS_K9S
-  export INSTALL_DEVOPS_TERRAFORM
-  export INSTALL_DEVOPS_ANSIBLE
-
-  # Export build tools
-  export INSTALL_BUILD_CMAKE
-  export INSTALL_BUILD_MAKE
-  export INSTALL_BUILD_NINJA
-  export INSTALL_BUILD_MESON
-
-  # Export shell utilities
-  export INSTALL_SHELL_UTIL_DIRENV
-  export INSTALL_SHELL_UTIL_DOPPLER
-  export INSTALL_SHELL_UTIL_FASTFETCH
-  export INSTALL_SHELL_UTIL_NEOFETCH
-  export INSTALL_SHELL_UTIL_STARSHIP
-
-  # Export AI tools
-  export INSTALL_AI_COPILOT_CLI
-  export INSTALL_AI_CLAUDE_CLI
-  export INSTALL_AI_AIDER
-
-  # Export git tools
-  export INSTALL_GIT_GH
-  export INSTALL_GIT_GLAB
-
-  # Export window managers
-  export INSTALL_WM_AEROSPACE
-  export INSTALL_WM_YABAI
-  export INSTALL_WM_SKHD
-  export INSTALL_WM_HYPRLAND
+  # Export every INSTALL_* variable so category scripts (run as subprocesses) see them
+  local var
+  for var in $(compgen -v INSTALL_); do
+    export "$var"
+  done
 
   # Signal that config is loaded
   export INSTALL_CONFIG_LOADED=1
