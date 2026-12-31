@@ -8,30 +8,38 @@ source "$SCRIPT_DIR/common.sh"
 
 log_info "Installing Modern CLI Tools..."
 
-# Define tools to install
-declare -A TOOLS=(
+# Define tools to install: "package:binary"
+# The config (INSTALL_CLI_<PACKAGE>) decides which ones actually get installed.
+# Plain indexed array so it works with bash 3.2 (macOS) as well as Linux.
+TOOLS=(
   # Search and find tools
-  ["ripgrep"]="rg"
-  ["fzf"]="fzf"
-  ["fd"]="fd"
-  
+  "ripgrep:rg"
+  "fzf:fzf"
+  "fd:fd"
+
   # File viewers and processors
-  ["bat"]="bat"
-  ["eza"]="eza"
-  ["jq"]="jq"
-  ["tree-sitter"]="tree-sitter"
-  
+  "bat:bat"
+  "eza:eza"
+  "jq:jq"
+  "tree-sitter:tree-sitter"
+
   # Navigation and history
-  ["zoxide"]="zoxide"
-  ["atuin"]="atuin"
-  
+  "zoxide:zoxide"
+  "atuin:atuin"
+
   # Documentation and utilities
-  ["tldr"]="tldr"
-  ["stow"]="stow"
-  
+  "tldr:tldr"
+  "stow:stow"
+
   # Modern replacements
-  ["awk"]="awk"
-  ["curl"]="curl"
+  "awk:awk"
+  "curl:curl"
+
+  # Git and terminal workflow
+  "lazygit:lazygit"
+  "television:tv"
+  "sesh:sesh"
+  "worktrunk:worktrunk"
 )
 
 # Special installations that need custom handling
@@ -228,34 +236,24 @@ install_worktrunk() {
 
 # Main installation loop
 main() {
-  local tools_to_install=(
-    "ripgrep"
-    "fzf"
-    "fd"
-    "bat"
-    "eza"
-    "jq"
-    "zoxide"
-    "atuin"
-    "tldr"
-    "stow"
-    "tree-sitter"
-    "lazygit"
-    "television"
-    "sesh"
-  )
-  
-  for tool in "${tools_to_install[@]}"; do
+  local entry tool binary
+  for entry in "${TOOLS[@]}"; do
+    tool="${entry%%:*}"
+    binary="${entry#*:}"
+
     # Pass category name to confirm_install for config support
     if confirm_install "$tool" "cli"; then
-      if "install_$tool"; then
+      if is_installed "$binary"; then
+        continue
+      fi
+      if "install_${tool//-/_}"; then
         log_success "$tool installed"
       else
         log_error "Failed to install $tool"
       fi
     fi
   done
-  
+
   log_success "CLI tools installation complete!"
 }
 
